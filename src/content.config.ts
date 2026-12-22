@@ -14,6 +14,11 @@ export const collections = {
 				owner: z.string().optional(),
 				/** Date a human last checked this page against reality (YYYY-MM-DD). */
 				lastVerified: z.coerce.date().optional(),
+				/** Date the page's commands were last run by a script or an agent, when no human has checked it yet. */
+				commandsRun: z.coerce.date().optional(),
+				/** Project pages: the public GitHub repo, and the commit the page was written against. */
+				repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/).optional(),
+				repoCommit: z.string().regex(/^[0-9a-f]{7,40}$/).optional(),
 				/** Days until the page counts as stale. */
 				reviewEvery: z.number().default(90),
 			}),

@@ -9,7 +9,13 @@ interface Props {
 }
 const { sections } = Astro.props;
 const stateLabel = (p: SectionInfo['pages'][number]) =>
-	p.state === 'fresh' ? `Verified ${fmtDate(p.verifiedOn!)}` : p.state === 'stale' ? 'Stale' : 'Not verified';
+	p.state === 'fresh'
+		? `Verified ${fmtDate(p.checkedOn!)}`
+		: p.state === 'ran'
+			? `Commands run ${fmtDate(p.checkedOn!)}`
+			: p.state === 'stale'
+				? 'Stale'
+				: 'Not verified';
 ---
 
 <section class="hb-sec hb-indexsec not-content" aria-labelledby="hb-index-title" data-reveal>
@@ -48,7 +54,8 @@ const stateLabel = (p: SectionInfo['pages'][number]) =>
 							<h3 class="hb-binder__title">{s.label}</h3>
 							<p>{s.about}</p>
 							<p class="hb-binder__tally">
-								{s.verified} of {s.pages.length} verified · {s.todos} {s.todos === 1 ? 'TODO' : 'TODOs'} open
+								{s.verified} of {s.pages.length} verified
+								{s.ran > 0 && ` · ${s.ran} with commands run`} · {s.todos} {s.todos === 1 ? 'TODO' : 'TODOs'} open
 							</p>
 						</div>
 						<ol class="hb-bands">

@@ -220,7 +220,7 @@ Check from outside: `curl -sI https://<host>.karthiksurkanti.in/`. To undo, copy
 
 ## Automatic updates (the updater)
 
-The handbook skips the PR-and-release loop: a CronJob deploys whatever its `:latest` tag points to. Defined in `deploy/updater/handbook.yaml` in orbit-cloud; [Handbook](/services/handbook/) describes it from the app's side.
+The handbook and the [portfolio](/services/portfolio/) skip the PR-and-release loop. For the handbook: a CronJob deploys whatever its `:latest` tag points to. Defined in `deploy/updater/handbook.yaml` in orbit-cloud; [Handbook](/services/handbook/) describes it from the app's side.
 
 - Every 5 minutes, `orbit-updater/handbook-updater` asks GHCR (anonymously) for the digest behind `ghcr.io/kar6677thik/handbook:latest`. If `:latest` is an index it takes the single linux/amd64 image inside, and it checks the served digest against the bytes it downloaded. If that digest differs from the live image, it pins the Deployment to it and waits up to 180 s.
 - If the rollout fails, it puts the previous image back and records the digest in the annotation `orbit.updater/failed-digest`. **That digest is never retried.** On success it sets `orbit.updater/digest`.

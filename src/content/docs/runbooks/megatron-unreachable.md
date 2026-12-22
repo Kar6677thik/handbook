@@ -45,4 +45,4 @@ The node is `Ready` and the second command lists only its header line. Then run 
 
 ## Escalate if
 
-There is nobody to escalate to. If the hardware is dead, go to [Disaster recovery](/operations/disaster-recovery/), and remember there are [no backups](/operations/backups-and-restore/).
+There is nobody to escalate to. If the hardware is dead, go to [Disaster recovery](/operations/disaster-recovery/).

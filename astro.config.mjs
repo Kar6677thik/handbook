@@ -6,10 +6,11 @@ import { sections } from './src/sections.mjs';
 
 export default defineConfig({
 	site: 'https://book.karthiksurkanti.in',
+	redirects: { '/development/local-setup': '/projects/set-up-a-laptop/' }, // moved Dec 2026
 	integrations: [
 		starlight({
 			title: 'Handbook',
-			description: 'How our systems work, how to run them, and how to fix them, written for people with no AI tools to lean on.',
+			description: 'How to get back into every project I have built, and how to run and fix everything I host.',
 			favicon: '/favicon.svg',
 			lastUpdated: true, // shows git "last updated" date on each page
 			editLink: {

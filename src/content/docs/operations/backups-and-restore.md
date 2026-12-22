@@ -1,75 +1,80 @@
 ---
 title: Backups & restore
-description: What is backed up, where, for how long, and exactly how to restore it.
+description: What is backed up, how to check it's working, and how to get data back.
 owner: Kar6677thik
 sidebar:
   order: 5
 ---
 
-:::caution[Backups are only partly in place]
-Since mid-November 2026, Sprawl, Socrates and Hey Ann are backed up off the machine, encrypted, every day. Slate, Orbit Identity, AnythingTCG and the k3s datastore are next. Until they land, the data marked **not backed up** below would be lost with Megatron's disk.
+Every app that keeps data is backed up every day to encrypted storage away from Megatron. Where that is, its credentials and its timing are in the private notes.
+
+:::note
+This page was written from the backup configuration in the repositories, not from a look at the live jobs. Run [the check below](#are-the-backups-working) before relying on it.
 :::
-
-Where the backups go, their credentials and their exact timing are in the owner's private notes, not here.
-
-A backup you have never restored can't be trusted. Test it on a schedule.
 
 ## What is backed up
 
-| Data | Method | Frequency | Kept for | Stored in | Encrypted? |
-| --- | --- | --- | --- | --- | --- |
-| Orbit owner password verifier and authenticator key | copied by hand | once | until replaced | owner's Google Drive (and password manager for the authenticator key) | Drive account only |
-| Orbit Identity keys | copied by hand at install | once (3 Nov 2026) | until replaced | owner's Google Drive | Drive account only |
-| Tunnel config | dated copies on each edit | each change | forever | **same disk**, next to the config | no |
-| Slate templates | dated copies on each edit | each change | forever | **same disk**, next to the templates | no |
-| A one-off pre-install backup (k3s datastore, server token, Slate data and config, per the install record) | 7-Zip archive made by hand | once, 29 Oct 2026 | until deleted | **owner's laptop only** (location in the private notes). Not off-site unless the owner also copied it: TODO confirm | TODO confirm |
-| Sprawl database | daily consistent copy kept on the volume, then shipped off-host with restic | daily | daily, weekly and monthly snapshots | encrypted off-host repository | yes |
-| Socrates database and media | daily verified in-app copy (14 kept), then shipped off-host with restic | daily | daily, weekly and monthly snapshots | encrypted off-host repository | yes |
-| Hey Ann database | daily verified in-app copy (14 kept), then shipped off-host with restic | daily | daily, weekly and monthly snapshots | encrypted off-host repository | yes |
-| Slate notes (Markdown only) | Git commits pushed to the remote | after 30 quiet seconds | forever | the Git remote | depends on the remote |
-| App images | GHCR | every build | per GHCR retention | GitHub | n/a |
-| All code, catalog specs, manifests in repos | git | every commit | forever | GitHub and clones | n/a |
-| These docs | git; every clone is a full copy | every commit | forever | GitHub and laptops | n/a |
+| Data | How the copy is made |
+| --- | --- |
+| Slate: notes, attachments and database | its own job, which briefly stops Slate so the copy is consistent |
+| Sprawl, Socrates, Hey Ann, Orbit Identity | the app writes and checks a copy, then a job ships it |
+| AnythingTCG | a database dump, then a job ships it |
+| DELPHI | its own nightly dump, then a job ships it |
+| Megatron itself: cluster state and Secrets, tunnel configuration, deploy scripts | a job on the machine |
+| Code, this handbook, app definitions | git, in every clone |
+| Images | GitHub's registry |
 
-That archive predates Orbit Identity, Sprawl and the handbook, so nothing created since 29 Oct 2026 is in it, and it lives on a single laptop.
+Each repository keeps 7 daily, 4 weekly and 6 monthly snapshots, and checks itself after every run. A job refuses to ship a copy that is old or failed its check, so a broken app shows up as a **failed job**, not as a bad backup.
 
-## What is NOT backed up
+**The encryption password is in the owner's password manager.** Without it nothing can be restored.
 
-| Data | Where it lives | If lost |
-| --- | --- | --- |
-| Orbit Identity database (linked apps, consents, audit log) | a volume on Megatron | every AI app has to re-link; audit history gone |
-| AnythingTCG data | volumes on Megatron | gone |
-| Slate attachments and token database | Slate's data folder on Megatron | gone; the notes themselves survive in the Git remote |
-| The k3s datastore | on Megatron | the whole cluster state; rebuild from repos and by hand |
-| Every Kubernetes Secret | in the k3s datastore | recreate each from its source (see [Secrets management](/access/secrets-management/)) |
-| Tunnel credentials and config | on Megatron | recreate the tunnel in Cloudflare and rewrite the rules from the private notes |
-| Slate's root-owned deploy scripts and templates | on Megatron | partial copies in the slate repos; the rest from the private notes |
-| Tailscale `serve` setup | on Megatron | redo from the private notes |
+## Are the backups working?
 
-All of these sit on Megatron's single disk.
+Weekly, on Megatron:
 
-## If Megatron died today
+```sh
+kubectl get cronjobs -A                                  # LAST SCHEDULE under a day, nothing suspended
+kubectl get jobs -A | grep -iE 'backup|restore|NAME'     # each one Complete
+systemctl list-timers --all | grep -i backup             # the machine's own backup
+```
 
-**Recoverable** from GitHub and Drive: every image, every catalog spec and manifest, Orbit and Identity credentials. **Lost:** everything in the table above. Rebuilding means: install Linux and k3s, install and set up Tailscale, recreate the tunnel, recreate each Secret from its source, reinstall Orbit and Identity (`deploy/INSTALL.md`, `deploy/identity/INSTALL.md`), re-apply the catalog admission policy and onboard each catalog app, rerun the Slate and Sprawl CI deploys, and rebuild Slate's host scripts. TODO: write this as a runbook in [Disaster recovery](/operations/disaster-recovery/).
+If one failed, read it with `kubectl -n <namespace> logs job/<job>`. "Stale" means the app didn't make its copy, so look at the app and not the backup job.
 
-## Restore the database
+## Restore
 
-TODO: nothing to restore from yet. Once backups exist, write the exact steps for each of: Sprawl PVC, Identity PVC, AnythingTCG Postgres, Slate data, k3s datastore. Restore to a new location first, check it, then switch over.
+The rules are the same for every app:
 
-**Expected time:** TODO. **Data loss window:** today, everything since the app was installed.
+1. **Stop the app first**, so nothing overwrites what's left: `kubectl -n <namespace> scale deploy/<name> --replicas=0`.
+2. **Never restore on top of live data.** Restore into an empty folder and look at it.
+3. **Keep the damaged data.** Move it aside; don't delete it until a week has passed.
+4. Put the good copy in place, scale back to one, and open the newest item you remember.
 
-## Still to come
+Backups are made with [restic](https://restic.readthedocs.io). With the repository's address and password from the private notes set in the environment:
 
-The platform work is adding the same pattern (an encrypted off-host repository per app) for Slate, Orbit Identity, AnythingTCG and the k3s datastore. Update the tables above as each one lands. For the datastore: it is k3s's embedded SQLite, not etcd, so `k3s etcd-snapshot` doesn't apply; take a consistent copy (stop k3s, or use `sqlite3 … ".backup …"`), never the live file mid-write.
+```sh
+restic snapshots                                  # pick one
+restic restore <snapshot> --target ./restored     # an empty folder
+```
+
+| App | Its own procedure |
+| --- | --- |
+| Slate | slate.lib [`docs/OPERATIONS.md`](https://github.com/Kar6677thik/slate.lib/blob/main/docs/OPERATIONS.md), "Backup and restore" |
+| Sprawl | a restore Job that keeps the current database: [Sprawl](/services/sprawl/#backups-and-restore) |
+| Socrates | [Socrates](/services/socrates/#backups-and-restore) |
+| Hey Ann | [Hey Ann](/services/hey-ann/#backups-and-restore) |
+| AnythingTCG | restore the database **and** assets from the same day, with the build from that day |
+| Orbit Identity | stop it, replace its database with the restored copy, start it. AI apps may need to sign in again |
+| Everything at once | [Disaster recovery](/operations/disaster-recovery/) |
 
 ## Test a restore
 
-Do this monthly once backups exist. See [Recurring tasks](/operations/recurring-tasks/).
+An untested backup is a guess. Slate tests itself: a monthly job restores the newest copy and fails if it's old or unreadable. The others need a person. Take one app a month:
 
-1. Restore the latest backup to a temporary location.
-2. Check recent data: open the newest Sprawl canvas, list Identity's linked apps, open a recent Slate note.
-3. Record the date and how long it took below, then delete the temporary copy.
+1. Restore its newest snapshot to an empty folder on a laptop.
+2. For a database file, run `sqlite3 <file> 'PRAGMA integrity_check;'` and expect `ok`.
+3. Look for something you created this week.
+4. Delete the copy, and write it down here.
 
-| Date | Who | Duration | Result |
+| Date | App | Took | Result |
 | --- | --- | --- | --- |
-| TODO | | | |
+| none recorded yet | | | |

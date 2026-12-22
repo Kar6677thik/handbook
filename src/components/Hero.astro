@@ -8,12 +8,14 @@ import { sections } from '../sections.mjs';
 import { loadHandbook } from '../lib/handbook';
 
 const systems = [
-	{ name: 'Handbook', what: 'these docs', where: 'book.karthiksurkanti.in', href: '/services/handbook/' },
-	{ name: 'Slate', what: 'notes app, web and MCP', where: 'lib.karthiksurkanti.in', href: '/architecture/system-overview/' },
-	{ name: 'Sprawl', what: 'canvas app and its MCP', where: 'canvas-mcp.karthiksurkanti.in', href: '/architecture/system-overview/' },
+	{ name: 'DELPHI', what: 'fraud decision engine', where: 'delphi.karthiksurkanti.in', href: '/projects/delphi/' },
+	{ name: 'Portfolio', what: 'my public site', where: 'karthiksurkanti.in', href: '/services/portfolio/' },
+	{ name: 'Slate', what: 'notes app, web and MCP', where: 'lib.karthiksurkanti.in', href: '/services/slate/' },
+	{ name: 'Sprawl', what: 'canvas app and its MCP', where: 'canvas-mcp.karthiksurkanti.in', href: '/services/sprawl/' },
+	{ name: 'Socrates', what: 'spaced-repetition quizzes', where: 'socrates-mcp.karthiksurkanti.in', href: '/services/socrates/' },
+	{ name: 'Hey Ann', what: 'task board run by Claude', where: 'heyann-mcp.karthiksurkanti.in', href: '/services/hey-ann/' },
 	{ name: 'Orbit Identity', what: 'sign-in for the MCP servers', where: 'auth.karthiksurkanti.in', href: '/services/orbit-identity/' },
 	{ name: 'Orbit', what: 'cluster console and app catalog', where: 'private', href: '/services/orbit/' },
-	{ name: 'AnythingTCG', what: 'card game server', where: 'private notes', href: '/architecture/system-overview/' },
 ];
 
 const { totals } = await loadHandbook();
@@ -34,19 +36,19 @@ const { totals } = await loadHandbook();
 		<div class="hb-hero__body">
 			<h1 id="hb-hero-title" class="hb-hero__title" data-rise>run everything by&nbsp;hand.</h1>
 			<p class="hb-hero__lede" data-rise>
-				My handbook for everything I run on my home server: what each system is, how to operate it, and how to fix it when it breaks.
-				Written so I can do all of it myself, with no AI to lean on.
+				My handbook for everything I've built and everything I run: how to get back into a project after months away, and how to
+				operate and fix what's on my home server. Written so I can do it myself, with no AI to lean on.
 			</p>
 			<div class="hb-hero__actions" data-rise>
-				<a class="hb-btn" href="/start-here/overview/">Start reading</a>
+				<a class="hb-btn" href="/projects/">Open a project</a>
 				<a class="hb-btn hb-btn--quiet" href="/start-here/if-something-is-broken/">Something is broken</a>
 			</div>
 		</div>
 
 		<p class="hb-hero__foot" data-rise>
 			<button type="button" class="hb-textlink" data-open-search>Search every page <kbd>Ctrl K</kbd></button>
-			<a class="hb-textlink" href="/operations/automation-inventory/">What AI used to do</a>
-			<a class="hb-textlink" href="/start-here/writing-docs/">Fix a page</a>
+			<a class="hb-textlink" href="/projects/where-did-i-solve-that/">Where did I solve that?</a>
+			<a class="hb-textlink" href="/reference/commands/">Command cheat sheet</a>
 		</p>
 	</div>
 
@@ -67,7 +69,7 @@ const { totals } = await loadHandbook();
 				}
 			</ul>
 			<p class="hb-run__foot">
-				One home server, {totals.pages} pages, {totals.verified} checked by hand so far.
+				One home server. Every service has <a href="/services/">its own page</a>.
 			</p>
 		</div>
 	</div>

@@ -473,6 +473,9 @@ h1#_top {
 	color: var(--mint-ink);
 	border-bottom-color: #232323;
 }
+.stamp--ran .stamp__tab {
+	border-bottom-color: var(--mint);
+}
 .stamp--stale .stamp__tab {
 	background: var(--amber);
 	color: #232323;
@@ -488,6 +491,9 @@ h1#_top {
 .stamp__facts strong {
 	color: var(--ink);
 	font-weight: 500;
+}
+.stamp__facts a {
+	color: var(--ink);
 }
 .stamp__note {
 	flex-basis: 100%;

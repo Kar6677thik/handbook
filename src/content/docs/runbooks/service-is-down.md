@@ -1,46 +1,69 @@
 ---
 title: Service is down
-description: Generic triage for a service that is erroring, slow, or unreachable.
+description: Triage for one app on Megatron that is erroring, restarting or slow.
+owner: Kar6677thik
 sidebar:
   order: 2
 ---
 
-**Symptoms:** health check failing, 5xx errors rising, timeouts, users reporting "it's not loading".
+**Symptoms:** one app returns 5xx, times out, or its pod isn't `Running`. If several apps fail together, start with [Can't reach Megatron](/runbooks/megatron-unreachable/).
 
-## 1. How bad is it? (2 minutes)
-
-- Is it every user or some? Every endpoint or one?
-- When did it start? Look at the dashboard: TODO: link.
-- **Did anything change just before it started?** A deploy, a config change, an infrastructure change, a vendor incident. If so, [roll it back](/operations/deployment/#rollback-summary) first and investigate afterwards.
-
-## 2. Is it running?
+Run these on Megatron. Each app's namespace is in the [inventory](/infrastructure/inventory/#workloads-in-the-cluster).
 
 ```sh
-# TODO: show running instances / pods / containers and their restart counts
+ssh $MEGATRON
+export KUBECONFIG=$HOME/.kube/config
+NS=<namespace>
+kubectl -n $NS get deploy,statefulset      # the names to use as <name> below
 ```
 
-If it's crash-looping, read the logs from the last crash:
+## 1. What state is it in?
 
 ```sh
-# TODO: fetch recent logs for the service
+kubectl -n $NS get pods -o wide
+kubectl -n $NS get events --sort-by=.lastTimestamp | tail -15
 ```
 
-## 3. Are its dependencies healthy?
+| Status | Meaning | Do |
+| --- | --- | --- |
+| `Running`, `1/1` | the app is up, so the fault is in the route or in the app itself | read the logs, then [A public site is down](/runbooks/public-site-down/) |
+| `Running`, `0/1` | its health check is failing | read the logs; a dependency is often down |
+| `CrashLoopBackOff` | it starts and dies | logs of the last crash, below |
+| `OOMKilled` (in `describe`) | it ran out of memory | restart it; if it returns, find the leak or raise the limit |
+| `ImagePullBackOff` | the image can't be fetched | check the image name and GHCR. Images imported by hand must be imported again |
+| `Pending` | no room, or its volume isn't available | `kubectl -n $NS describe pod <pod>`, last lines |
+| `CreateContainerConfigError` | a Secret or ConfigMap is missing | `describe` names it; see [Secrets management](/access/secrets-management/) |
 
-Check each item in the "Dependencies" table on the [service's page](/services/). The usual suspects:
-
-- **Database:** connections maxed out? Disk full? Slow queries?
-- **External APIs:** check their status pages.
-- **Disk / memory:** full or exhausted on the host?
-- **Certificates / domains:** expired? See [DNS, domains & certificates](/infrastructure/dns-domains-certificates/).
-
-## 4. Restart or scale
+## 2. What does it say?
 
 ```sh
-# TODO: safe restart command
-# TODO: scale up command
+kubectl -n $NS logs deploy/<name> --tail=100
+kubectl -n $NS logs deploy/<name> --previous --tail=100     # the crash before this one
 ```
 
-## 5. Escalate
+## 3. Is the machine healthy?
 
-If none of this works within TODO: 30 minutes, escalate. See [Contacts](/reference/contacts/).
+```sh
+df -h /          # over 85% used is a problem; a full disk breaks everything
+free -m
+kubectl top pods -A --sort-by=memory | head
+```
+
+Then check the "Dependencies" table on the [app's page](/services/).
+
+## 4. Fix it
+
+**It broke right after a release:** [roll back](/operations/deployment/#rollback-summary).
+
+**Nothing changed:** restart it once.
+
+```sh
+kubectl -n $NS rollout restart deploy/<name>
+kubectl -n $NS rollout status deploy/<name> --timeout=180s
+```
+
+If the same failure returns, stop restarting and read the logs. **Never scale an app above one replica to fix it:** the ones with a volume assume they are alone, and two copies can corrupt the data.
+
+## 5. Check it worked
+
+The pod is `1/1` and its restart count stays put for five minutes. Then load the app, using the expected answers in [Deployment → Verify](/operations/deployment/#verify-any-app).

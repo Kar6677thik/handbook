@@ -13,7 +13,7 @@ There is **one production environment, Megatron, and no staging.** Changes are t
 | Local (Orbit) | `https://localhost:7443` on the owner's Windows laptop (`scripts/start-local.ps1`) | Developing the Orbit console. "Fake" mode serves invented inventory and the sample catalog in `samples/demo-catalog` | fake | anyone with a clone |
 | Local (handbook) | `http://localhost:4321` (`npm run dev`) | Writing these docs | n/a | anyone with a clone |
 | Disposable k3s | created by `scripts/new-disposable-cluster.ps1` in orbit-cloud | Integration tests: `tests/Orbit.Kubernetes.Integration/` (`hardening.ps1`, `catalog-release.ps1`, `identity.ps1`) | throwaway | anyone with Docker |
-| **Production** | Megatron | Everything real | real, and **not backed up** | owner; Slate and Sprawl CI; the handbook updater |
+| **Production** | Megatron | Everything real | real, [backed up daily](/operations/backups-and-restore/) | owner; CI for Slate, Sprawl and DELPHI; the updaters |
 
 ## Differences between test and production
 
@@ -25,7 +25,7 @@ There is **one production environment, Megatron, and no staging.** Changes are t
 
 | App | Non-secret config lives in | Change it by |
 | --- | --- | --- |
-| Catalog apps (`handbook`, `sprawl-mcp`) | `env:` in `catalog/apps/<name>.yaml` in orbit-cloud | a catalog release ([Catalog apps](/operations/catalog-apps/)) |
+| Catalog apps (`handbook`, `portfolio`, `sprawl-mcp`) | `env:` in `catalog/apps/<name>.yaml` in orbit-cloud | a catalog release ([Catalog apps](/operations/catalog-apps/)) |
 | Orbit | `deploy/runtime.template.yaml` in orbit-cloud (`Orbit__…` variables; see `docs/reference.md`) | `scripts/release-orbit.ps1` (see `deploy/README.md`) |
 | Orbit Identity | `deploy/identity/identity.yaml`; filled-in copy in the owner's `.local/identity.yaml` | `deploy/identity/INSTALL.md` |
 | Slate web, Slate MCP | **root-owned templates on Megatron** (`$SLATE_WEB_TEMPLATE`, `$SLATE_MCP_TEMPLATE`), not the repo | the Slate procedure in [Deployment](/operations/deployment/#slate) |

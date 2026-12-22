@@ -1,23 +1,26 @@
 ---
 // Starlight's title plus a trust stamp: who owns the page and when a person
 // last checked it against the real system. The stamp is a tab, like an
-// inspection tag clipped to a binder page: mint when verified, amber when
-// stale, grey when nobody has checked it yet.
+// inspection tag clipped to a binder page: mint when a person verified it,
+// mint-edged when only its commands were run, amber when stale, grey when
+// nobody has checked it yet.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 
 const { entry } = Astro.locals.starlightRoute;
-const { owner, lastVerified, reviewEvery, template, description } = entry.data;
+const { owner, lastVerified, commandsRun, repo, repoCommit, reviewEvery, template, description } = entry.data;
 const showMeta = template !== 'splash';
 
 const DAY = 24 * 60 * 60 * 1000;
-const ageDays = lastVerified ? Math.floor((Date.now() - lastVerified.getTime()) / DAY) : null;
-const state = ageDays === null ? 'unverified' : ageDays > reviewEvery ? 'stale' : 'fresh';
+const checked = lastVerified ?? commandsRun;
+const ageDays = checked ? Math.floor((Date.now() - checked.getTime()) / DAY) : null;
+const state = ageDays === null ? 'unverified' : ageDays > reviewEvery ? 'stale' : lastVerified ? 'fresh' : 'ran';
 const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const ago = (n: number) => (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`);
 
 const label = {
 	fresh: lastVerified && `Verified ${date(lastVerified)}`,
-	stale: lastVerified && `Stale: last verified ${date(lastVerified)}`,
+	ran: commandsRun && `Commands run ${date(commandsRun)}`,
+	stale: checked && `Stale: last checked ${date(checked)}`,
 	unverified: 'Not verified yet',
 }[state];
 ---
@@ -33,7 +36,13 @@ const label = {
 					Owner <strong>{owner ?? 'unassigned'}</strong>
 				</span>
 				{ageDays !== null && <span>Checked {ago(ageDays)}</span>}
-				<span>Review every {reviewEvery} days</span>
+				{repo && repoCommit ? (
+					<span>
+						Written at <a href={`https://github.com/${repo}/commit/${repoCommit}`}>{repoCommit}</a>
+					</span>
+				) : (
+					<span>Review every {reviewEvery} days</span>
+				)}
 			</span>
 			{state === 'stale' && <span class="stamp__note">Check this page against the real system before you rely on it.</span>}
 			{state === 'unverified' && <span class="stamp__note">Treat it as a draft until someone checks it against the real system.</span>}

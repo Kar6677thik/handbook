@@ -1,24 +1,25 @@
 ---
 title: Inventory
-description: Every account, server, and managed resource we pay for or depend on.
+description: Every account, server, and managed resource I pay for or depend on.
 owner: Kar6677thik
 sidebar:
   order: 1
 ---
 
-If something we run is missing from this page, nobody will look after it. When you find an unlisted resource, add it here.
+If something I run is missing from this page, nobody will look after it. Add it when you find it.
 
 Addresses, usernames, ports and other details that would help an attacker are kept out of this page on purpose. See [Private details](/start-here/private-details/).
 
 ## Accounts
 
-| Provider | Purpose | Billing | Console |
+| Provider | Purpose | Status page | Console |
 | --- | --- | --- | --- |
-| Cloudflare | DNS for `karthiksurkanti.in`, the tunnel that carries public traffic | TODO | dash.cloudflare.com |
-| Tailscale | Private network for admin access and private apps | TODO | login.tailscale.com/admin |
-| GitHub (`Kar6677thik`) | Code, Actions, container images (GHCR) | TODO | github.com |
-| Google Drive | Copies of Orbit credentials and Identity keys | TODO | drive.google.com |
-| Domain registrar for `karthiksurkanti.in` | Domain registration | TODO | TODO |
+| Cloudflare | DNS for `karthiksurkanti.in`, the tunnel that carries public traffic | cloudflarestatus.com | dash.cloudflare.com |
+| Tailscale | Private network for admin access and private apps | status.tailscale.com | login.tailscale.com/admin |
+| GitHub (`Kar6677thik`) | Code, Actions, container images (GHCR) | githubstatus.com | github.com |
+| Google Drive | Copies of Orbit credentials and Identity keys | n/a | drive.google.com |
+| Hostinger | Registrar of `karthiksurkanti.in` | n/a | hpanel.hostinger.com |
+| Kaggle | Free GPUs for the Cachet and Sift benchmarks | n/a | kaggle.com |
 
 Login details for each are in the owner's password manager.
 
@@ -46,10 +47,12 @@ Image digests change on every release, so they are not listed here. Read the liv
 | --- | --- | --- | --- | --- |
 | `orbit-system` | Orbit console | GHCR `orbit-cloud` (private package) | tailnet only | none |
 | `identity` | Orbit Identity | GHCR `orbit-identity` (private package) | public `auth.karthiksurkanti.in` (protocol only); sign-in on the tailnet | volume |
-| `sprawl` | Sprawl API | GHCR `sprawl` | tailnet only | volume |
+| `sprawl` | Sprawl API | GHCR `sprawl` | tailnet; shared links at public `share.karthiksurkanti.in` | volume |
 | `app-sprawl-mcp` | Sprawl MCP (catalog app) | GHCR `sprawl-mcp` | public `canvas-mcp.karthiksurkanti.in` | none |
 | `app-handbook` | Handbook (catalog app) | GHCR `handbook` | public `book.karthiksurkanti.in` | none |
-| `orbit-updater` | CronJob `handbook-updater`, every 5 minutes | a public kubectl image | none | none |
+| `app-portfolio` | Portfolio (catalog app) | GHCR `karthiksurkanti.in` | public `karthiksurkanti.in`, `resume.karthiksurkanti.in` | none |
+| see private notes | DELPHI: API, web and its Postgres | GHCR | public `delphi.karthiksurkanti.in` | volume |
+| `orbit-updater` | CronJobs `handbook-updater` and `portfolio-updater`, every 5 minutes | a public kubectl image | none | none |
 | `slate` | Slate API | GHCR `slate.lib` | tailnet only | volume |
 | `slate-web` | Slate web (Next.js) | GHCR `slate.lib-web` | public `lib.karthiksurkanti.in` | none |
 | `slate-mcp` | Slate MCP | GHCR `slate.lib-mcp` | public `mcp.karthiksurkanti.in` | none |
@@ -69,7 +72,7 @@ Cluster-wide: the admission policy `orbit-catalog-workloads` applies to every na
 | Slate MCP proxy | A small system service that forwards Slate MCP traffic to the cluster |
 | Slate deploy scripts and templates | Root-owned files that Slate CI runs to deploy. They hold Slate web and MCP config. Locations in the private notes |
 
-There are no backup timers or cron jobs. Other host services and the firewall setup are recorded in the private notes.
+A daily timer backs up the machine itself ([Backups & restore](/operations/backups-and-restore/)). Other host services and the firewall setup are recorded in the private notes.
 
 ## Infrastructure as code
 
@@ -80,7 +83,7 @@ There is no single infrastructure-as-code tool. What exists:
 | Catalog apps (`app-*`) | `catalog/apps/<name>.yaml` in orbit-cloud (private repo) | [Catalog apps](/operations/catalog-apps/) |
 | Orbit, its RBAC and network policy | `deploy/` in orbit-cloud | by hand, `deploy/INSTALL.md` |
 | Orbit Identity | `deploy/identity/` in orbit-cloud | by hand, `deploy/identity/INSTALL.md` |
-| Handbook updater | `deploy/updater/handbook.yaml` in orbit-cloud | by hand with the admin kubeconfig |
+| Updaters (handbook, portfolio) | `deploy/updater/` in orbit-cloud | by hand with the admin kubeconfig |
 | Slate API | `deploy/k3s/` in slate.lib | Slate CI |
 | Slate web and MCP | root-owned templates on Megatron, **not** the repo | Slate CI |
 | Sprawl API | Sprawl repo | Sprawl CI (only when repo variable `SPRAWL_DEPLOY` is `true`) |
@@ -88,7 +91,7 @@ There is no single infrastructure-as-code tool. What exists:
 
 ## Things created by hand
 
-These exist only on Megatron or in an account console. They are the hardest to rebuild.
+These are in no repository, only on Megatron, in its backup, or in an account console. They are the hardest to rebuild.
 
 - The k3s installation itself.
 - The Cloudflare tunnel's config and credentials.

@@ -1,33 +1,33 @@
 ---
 title: If something is broken
-description: The page to open first in an emergency.
+description: The page to open first when something is down.
+owner: Kar6677thik
 sidebar:
   order: 3
 ---
 
-Stay calm and work through the steps in order.
+## 1. Is it really broken?
 
-## 1. Confirm it is really broken
+- Run the [manual health check](/operations/monitoring-and-alerts/#the-manual-health-check). It tests every public site in one go.
+- Check you can reach Megatron: `ssh $MEGATRON 'echo ok'`.
+- Check the providers: [Cloudflare](https://www.cloudflarestatus.com), [Tailscale](https://status.tailscale.com), [GitHub](https://www.githubstatus.com). If one of them is down, wait.
 
-- Run the [manual health check](/operations/monitoring-and-alerts/#the-manual-health-check): it tests every public site in one go.
-- Check you can reach Megatron: `ssh $MEGATRON 'echo ok'`. If not, see [Can't reach Megatron](/runbooks/megatron-unreachable/).
-- Check the providers: cloudflarestatus.com, status.tailscale.com, githubstatus.com.
+## 2. Did something just change?
 
-## 2. Tell people
+A deploy, a config edit, a new tunnel rule? **Undo it first and investigate afterwards:** [Rollback summary](/operations/deployment/#rollback-summary).
 
-Post in TODO: incident channel: **what** is broken, **when** it started, and that **you** are looking at it. Then follow [Incident response](/runbooks/incident-response/).
+## 3. Follow the matching runbook
 
-## 3. Find the right runbook
+| What you see | Open |
+| --- | --- |
+| A `karthiksurkanti.in` site shows an error | [A public site is down](/runbooks/public-site-down/) |
+| SSH times out, or no private app loads | [Can't reach Megatron](/runbooks/megatron-unreachable/) |
+| One app is erroring, restarting or slow | [Service is down](/runbooks/service-is-down/) |
+| A release is refused, or the handbook or portfolio stopped updating | [A catalog release is refused or fails](/runbooks/catalog-release-problems/) |
+| Claude or ChatGPT can't use a connector | [Orbit Identity](/services/orbit-identity/), then that app's page |
+| Data is missing or corrupted | **Stop the app before anything overwrites it**, then [Backups & restore](/operations/backups-and-restore/) |
+| The machine is dead | [Disaster recovery](/operations/disaster-recovery/) |
 
-- A `*.karthiksurkanti.in` site is down: [A public site is down](/runbooks/public-site-down/)
-- You can't SSH in, or tailnet sites are unreachable: [Can't reach Megatron](/runbooks/megatron-unreachable/)
-- A release won't go out, or the handbook stopped updating: [A catalog release is refused or fails](/runbooks/catalog-release-problems/)
-- A whole service is down or erroring: [Service is down](/runbooks/service-is-down/)
-- Something changed just before it broke: roll back. See [Deployment, Rollback](/operations/deployment/#rollback-summary)
-- Data is lost or corrupted: [Backups & restore](/operations/backups-and-restore/)
-- A whole region or provider is gone: [Disaster recovery](/operations/disaster-recovery/)
-- Anything else: the [Runbooks](/runbooks/) index
+## 4. Afterwards
 
-## 4. Escalate if you're stuck
-
-The people and vendors to call are on [Contacts](/reference/contacts/). Escalate early; nobody will blame you for asking.
+Write down what you saw, what fixed it and what would have made it quicker, in the runbook you used. If no runbook fitted, copy `templates/runbook.md` and add one.

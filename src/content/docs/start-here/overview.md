@@ -1,38 +1,43 @@
 ---
 title: Overview
-description: The five-minute picture of what we run and why.
+description: Pick what you came to do. Every answer is one click away.
+owner: Kar6677thik
 sidebar:
   order: 1
 ---
 
-Read this page first. After it you should be able to explain to someone else what we build, who uses it, and roughly how it fits together.
+This is my manual for my own work: the projects I've built, and the home server that runs some of them. It assumes I've forgotten everything and have no AI to ask.
 
-## What we do
+## What did you come to do?
 
-TODO: Two or three sentences. What does the business or product do? Who are the users?
+| I want to… | Go to |
+| --- | --- |
+| Get back into a project | [Projects](/projects/) |
+| Remember where I solved something | [Where did I solve that?](/projects/where-did-i-solve-that/) |
+| Fix something that's broken | [If something is broken](/start-here/if-something-is-broken/) |
+| Look up a command | [Command cheat sheet](/reference/commands/) |
+| Set up a new laptop | [Set up a laptop](/projects/set-up-a-laptop/) |
+| Release or roll back an app | [Deployment](/operations/deployment/) |
+| Put a new app online | [Catalog apps](/operations/catalog-apps/#onboard-a-new-app) |
+| Get lost data back | [Backups & restore](/operations/backups-and-restore/) |
+| See what needs doing this month | [Recurring tasks](/operations/recurring-tasks/) |
+| Talk about a project in an interview | its [project page](/projects/), under "The ideas to be able to explain" |
 
-## The system in one paragraph
+## The whole system in one paragraph
 
-TODO: Describe the whole system plainly. For example: "Users reach the web app at example.com. It talks to the API, which stores data in Postgres and puts slow work on a queue that workers process. Everything runs on X in region Y."
+Everything I host runs on **Megatron**, one home server with a small Kubernetes cluster (k3s). Public sites on `karthiksurkanti.in` reach it through a Cloudflare Tunnel; private apps are reachable only from my own devices over Tailscale. GitHub Actions builds the images. The [system overview](/architecture/system-overview/) has the diagram.
 
-The details are in [System overview](/architecture/system-overview/).
+## What hurts most if it breaks
 
-## The things that matter most
-
-These are the parts that hurt most when they break. Learn them first.
-
-| What | Why it matters | Where to read more |
+| What | Why | Read |
 | --- | --- | --- |
-| TODO: e.g. Primary database | All customer data lives here | [Backups & restore](/operations/backups-and-restore/) |
-| TODO: e.g. Payments service | Revenue stops if it breaks | [Services](/services/) |
-| TODO: e.g. Domain & DNS | If it expires, everything goes offline | [DNS, domains & certificates](/infrastructure/dns-domains-certificates/) |
+| Slate | It holds my notes | [Slate](/services/slate/) |
+| The domain | If it lapses, every public site goes with it | [DNS, domains & certificates](/infrastructure/dns-domains-certificates/) |
+| Orbit Identity | Claude and ChatGPT lose every connector | [Orbit Identity](/services/orbit-identity/) |
+| Megatron's disk | Everything is on it, so the backups have to be good | [Backups & restore](/operations/backups-and-restore/) |
 
-## Tasks that used to run themselves
+## How far to trust a page
 
-Until now, AI tooling took care of a lot of work automatically. All of that work now has to be done by a person, on a schedule. The full list is in the [Automation inventory](/operations/automation-inventory/). Read it in your first week.
+The tag under each title says who last checked it. **Verified** means I checked it myself. **Commands run** means a script ran the commands on that date, and the page says which ones. **Not verified yet** means treat it as a draft.
 
-## Where to go next
-
-1. [Your first week](/start-here/first-week/)
-2. [System overview](/architecture/system-overview/)
-3. [Local setup](/development/local-setup/)
+This site is public, so addresses, usernames and ports are left out: see [Private details](/start-here/private-details/).

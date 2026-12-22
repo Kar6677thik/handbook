@@ -27,7 +27,7 @@ It is **split-horizon**: the protocol endpoints that apps call are public, but t
 | Tailnet URL | `https://auth.<tailnet>`: sign-in with the owner password and authenticator code |
 | Storage | a volume holding one SQLite file with linked apps, consents, refresh tokens and the audit log. Reclaim policy **Delete** |
 | Logs | `kubectl -n identity logs deploy/identity` |
-| Alerts | none |
+| Alerts | probed every minute; an outage shows in the Orbit console. Nothing sends a notification |
 
 ## Dependencies
 

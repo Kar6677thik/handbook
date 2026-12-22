@@ -1,33 +1,31 @@
 ---
 title: Automation inventory
-description: Every task AI tooling used to do for us, and the manual procedure that replaces it.
+description: What runs by itself, and what only happened because an AI agent was asked.
 owner: Kar6677thik
 sidebar:
   order: 1
 ---
 
-This may be the most important page here. AI agents and assistants used to handle many tasks quietly, so nobody noticed them happening. Now that those tools are gone, the tasks don't happen at all unless a person does them, and the failures often show up weeks later.
-
-## How to fill this in
-
-Work through each source below and list everything the AI tooling did:
-
-- Agent configs, prompts, and scheduled jobs (look for `AGENTS.md`, `CLAUDE.md`, `.cursor/`, `.github/workflows/`, cron entries, and AI-provider API keys in the secrets store).
-- Billing records from AI providers: whatever was calling the API was doing *something*.
-- Bot accounts in GitHub, Slack, ticketing tools, and the cloud console. Look through their activity history.
-- Ask everyone: "What used to just happen?"
+Two lists: what keeps running if I do nothing, and what stops.
 
 ## What actually runs by itself
 
-Only three things are scheduled or triggered without a person. Everything else below happened because an AI agent was asked to do it.
+Everything not in this table happens only when someone does it.
 
 | Automation | Trigger | Where it's defined |
 | --- | --- | --- |
-| Handbook auto-updater | every 5 minutes | `deploy/updater/handbook.yaml` in orbit-cloud ([Catalog apps](/operations/catalog-apps/#automatic-updates-the-updater)) |
+| Handbook and portfolio updaters | every 5 minutes | `deploy/updater/` in orbit-cloud ([Catalog apps](/operations/catalog-apps/#automatic-updates-the-updater)) |
 | Slate build and deploy | push to slate.lib `main` | slate.lib `.github/workflows/main.yml` ([Deployment → Slate](/operations/deployment/#slate)) |
 | Sprawl build and API deploy | Sprawl release, if `SPRAWL_DEPLOY` is `true` | Sprawl `.github/workflows/release.yml` ([Deployment → Sprawl API](/operations/deployment/#sprawl-api)) |
 
-## Inventory
+| Backups of every app and of Megatron | daily | orbit-cloud `deploy/backup/`; Slate and DELPHI in their own repos ([Backups](/operations/backups-and-restore/)) |
+| Slate restore test | monthly | slate.lib |
+| Uptime probes | every minute | `deploy/monitoring/` in orbit-cloud ([Monitoring](/operations/monitoring-and-alerts/)) |
+| Dependabot update PRs | weekly or so | each repo; **they wait for me to merge** |
+
+DELPHI looks automatic but isn't: its Deploy workflow is started and approved by hand.
+
+## What only happened when asked
 
 Recorded from the Orbit Cloud agent's own log, 6 Nov 2026. "On demand" means it happened whenever the owner asked, typically several times a week.
 
@@ -43,13 +41,10 @@ Recorded from the Orbit Cloud agent's own log, 6 Nov 2026. "On demand" means it 
 | Merge PRs | Orbit Cloud agent, only for PRs the owner explicitly named (#17 and #18 with permission relayed through another thread, #19 and #20 through the Handbook thread) | rare | none: the owner merges by default | owner | GitHub |
 | Coordinate between projects (Orbit, Sprawl, Slate, Handbook): pass digests, contracts and blockers between them | AI agents in separate threads | on demand | Changes that span repos get stuck or half-done | owner: read each repo's PRs and this handbook | TODO: decide where cross-project notes live |
 | Health and acceptance checks after every change | Orbit Cloud agent | after every change | Broken releases go unnoticed | owner | [Deployment → Verify](/operations/deployment/#verify-any-app) |
-| Notice that a site is down | **nobody**: there is no monitoring, and agents only checked after changes | continuous | Outages last until someone happens to notice | TODO: set up an uptime check | [Monitoring & alerts](/operations/monitoring-and-alerts/) |
-| Rotate credentials | **nobody**: nothing has ever been rotated; deployer tokens expire after 30 minutes by design | TODO | Leaked or long-lived credentials stay valid | TODO | [Offboarding & rotation](/access/offboarding-and-rotation/) |
+| Hear that a site is down | **nobody**: probes raise an alert in Orbit, but nothing sends it anywhere | continuous | Outages last until I open Orbit | owner; TODO: send alerts to a phone | [Monitoring & alerts](/operations/monitoring-and-alerts/) |
+| Rotate credentials | **nobody**: nothing has ever been rotated; deployer tokens expire after 30 minutes by design | TODO | Leaked or long-lived credentials stay valid | TODO | [Rotating credentials](/access/offboarding-and-rotation/) |
 | Renew Megatron's Tailscale node key | **nobody** | once, due **2027-03-02** | Megatron drops off the tailnet: no SSH, no Orbit, Sprawl or Identity sign-in, no Slate/Sprawl CI deploys | TODO: owner | [Recurring tasks](/operations/recurring-tasks/) |
-| Back up data | **nobody**: no backup exists | TODO: daily? | Losing Megatron loses Sprawl, Identity and AnythingTCG data, maybe Slate | TODO | [Backups & restore](/operations/backups-and-restore/) |
+| Check that backups run and can be restored | **nobody**, except Slate's monthly self-test | weekly and monthly | A backup that failed months ago is found on the day it's needed | owner | [Backups & restore](/operations/backups-and-restore/#are-the-backups-working) |
 | Write and maintain this handbook | Handbook agent with the Orbit Cloud agent | on demand | Docs go stale | page owners | [Writing docs](/start-here/writing-docs/) |
 
-## After you've filled it in
-
-- Put every recurring item on the [Recurring tasks](/operations/recurring-tasks/) calendar with a named person.
-- Disable the AI integrations and revoke their API keys and bot accounts so they can't fail half-way through a task. See [Offboarding & rotation](/access/offboarding-and-rotation/).
+The recurring ones are on the [calendar](/operations/recurring-tasks/).
