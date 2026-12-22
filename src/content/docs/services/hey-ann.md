@@ -10,7 +10,7 @@ sidebar:
 
 A personal Kanban board that Claude and ChatGPT run for me. A message that starts "Hey Ann, …" turns a brain dump into cards (dates read in my time zone, likely duplicates flagged instead of created), applies status updates, plans the day, triages and writes standup, daily and weekly summaries. Every change is a batch that can be undone, from the board or from chat.
 
-The board itself has columns from Backlog to Done, WIP limits, swimlanes, a focus timer, recurring cards, checklists, projects and live updates. A **screen-time wallet** earns minutes when focused work reaches Done; a companion Android app blocks chosen apps when the balance is empty.
+The board itself has columns from Backlog to Done, WIP limits, swimlanes, a focus timer, recurring cards, checklists, projects and live updates. A **screen-time wallet** earns minutes when focused work reaches Done; a companion Android app walls off chosen apps and charges for the minutes they're open. The wall can be turned off for payments, and sick days lower it.
 
 - **Board:** private (tailnet only), password sign-in remembered per device.
 - **MCP:** public at `heyann-mcp.karthiksurkanti.in/mcp`, signed in through [Orbit Identity](/services/orbit-identity/).

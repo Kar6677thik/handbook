@@ -8,7 +8,7 @@ const routes = [
 	{ when: 'Something changed just before it broke', href: '/operations/deployment/#rollback-summary', to: 'Roll back the deploy' },
 	{ when: 'Data is lost or corrupted', href: '/operations/backups-and-restore/', to: 'Backups & restore' },
 	{ when: 'A whole provider or machine is gone', href: '/operations/disaster-recovery/', to: 'Disaster recovery' },
-	{ when: 'You are stuck', href: '/reference/contacts/', to: 'Who to call' },
+	{ when: 'GitHub, Cloudflare or Tailscale may be down', href: '/operations/monitoring-and-alerts/#where-to-look', to: 'Status pages' },
 ];
 ---
 
@@ -17,8 +17,7 @@ const routes = [
 		<div class="hb-broken__text">
 			<h2 id="hb-broken-title" class="hb-h2">Something is broken?</h2>
 			<p class="hb-broken__lede">
-				Confirm it really is broken, tell people what you're looking at, then follow the runbook that matches. Escalate early; nobody
-				will blame you for asking.
+				Confirm it really is broken, undo the last change if there was one, then follow the runbook that matches.
 			</p>
 			<a class="hb-btn hb-btn--mint" href="/start-here/if-something-is-broken/">Open the first-response steps</a>
 		</div>

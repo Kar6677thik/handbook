@@ -8,13 +8,13 @@ sidebar:
 
 ## What it does
 
-Slate is a private knowledge library for one person. Notes are Markdown files kept in Git, so they're readable without Slate; attachments live outside Git. It has three parts:
+Slate is a private knowledge library for one person. Notes are Markdown, so they're readable without Slate. It also holds spreadsheets, tables, images and files, and can share a note or folder by link. It has three parts:
 
-- **API:** files, search (Lucene), Git commits and sync, history and device-token sign-in. The Windows and Android apps talk to it. Private.
+- **API:** the library, search (Lucene), history, comments and device-token sign-in. The library can be served from PostgreSQL or from files; whichever is in use, every change is also written to the files. The Windows and Android apps talk to it. Private.
 - **Web:** a Next.js app at `lib.karthiksurkanti.in`. It reaches the API through its own proxy and has optional AI features (meaning search, Ask Slate, analyses).
 - **MCP:** lets Claude and ChatGPT use the library. It keeps no data and signs in through [Orbit Identity](/services/orbit-identity/). Public at `mcp.karthiksurkanti.in/mcp`.
 
-**If it's down:** the API being down stops everything; web or MCP alone only stops that client. The notes themselves are safe in Git and on the data volume.
+**If it's down:** the API being down stops everything; web or MCP alone only stops that client. The notes are also in the daily backup.
 
 ## At a glance
 
@@ -24,10 +24,10 @@ Slate is a private knowledge library for one person. Notes are Markdown files ke
 | Stack | .NET 10 (API, MCP, MAUI clients), Next.js 16 and React 19 (web) |
 | Runs on | Megatron, namespaces `slate` (API), `slate-web`, `slate-mcp`; one replica each |
 | Reached | web and MCP through the public tunnel; the API only on the tailnet. Nothing is exposed on the local network |
-| Data | a retained volume holding the Git repository of notes, attachments and the token database |
+| Data | a retained volume holding the notes as files, attachments and the token database, plus a PostgreSQL database |
 | Health | API `/health/live` (process) and `/health/ready` (library, token database, writable storage); web `/api/health`; MCP `/health/live` |
 | Logs | `kubectl -n <namespace> logs deploy/<name>` |
-| Alerts | none |
+| Alerts | web and MCP are probed every minute; an outage shows in the Orbit console. Nothing sends a notification |
 
 ## Dependencies
 
@@ -78,12 +78,13 @@ About 50 tools in five groups (read and search, analysis and learning, writes, c
 
 ## Backups
 
-Notes are committed after 30 quiet seconds and pushed to the Git remote, so the notes themselves have an off-site copy. Attachments and the token database don't yet: an off-host encrypted backup for Slate is being written. TODO: update this once it lands (see [Backups & restore](/operations/backups-and-restore/)).
+A daily job stops Slate briefly, backs up the files and the database to encrypted storage off the machine, and starts it again. A monthly job restores the newest copy into scratch space and fails if it's old or unreadable. To restore by hand, follow [`docs/OPERATIONS.md`](https://github.com/Kar6677thik/slate.lib/blob/main/docs/OPERATIONS.md) in the repository, after reading [Backups & restore](/operations/backups-and-restore/#restore).
 
 ## Gotchas
 
 - **Signed in but no access:** a 401 saying "user is not approved" means the allowed-subject list doesn't match. An HTTP 200 with an empty tool list means the token has no Slate scopes.
 - **Pods don't see changed secrets** until they restart.
 - **Never edit notes in the server's checkout.** Edit another clone, push, then Sync. A diverged history stops sync and has to be fixed in a separate clone.
+- **A few minutes of downtime each night is the backup.** If Slate stays down in the morning, read that job's log.
 - **Two Slate processes must never share one data folder.** The API runs one replica with `Recreate` for that reason.
 - The search index is disposable and is rebuilt after a restore.

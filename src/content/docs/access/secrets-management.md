@@ -17,7 +17,7 @@ There is no secrets vault. Secrets live in four kinds of place: **Kubernetes Sec
 | CI deploy credentials | GitHub repository and environment secrets |
 | Orbit / Identity owner password verifier and authenticator key | Google Drive (the files) and the password manager (the authenticator setup key) |
 | Orbit Identity signing, encryption and admin keys | Google Drive |
-| Vendor logins (Cloudflare, Tailscale, GitHub, registrar) | TODO: password manager? |
+| Vendor logins (Cloudflare, Tailscale, GitHub, registrar) | the owner's password manager |
 | `sudo` password on Megatron | the owner's password manager |
 
 To see what exists without ever printing a value, on Megatron:
@@ -47,6 +47,6 @@ Then delete the local file, and keep the source copy in the place the table abov
 
 ## If a secret leaks
 
-1. Rotate it immediately. See [Offboarding & rotation](/access/offboarding-and-rotation/).
-2. Check access logs for use of the leaked secret.
-3. Treat it as an incident. See [Incident response](/runbooks/incident-response/).
+1. Rotate it immediately. See [Rotating credentials](/access/offboarding-and-rotation/).
+2. Check the provider's logs for use you don't recognise.
+3. Write down what leaked, how, and what you replaced, in the private notes.

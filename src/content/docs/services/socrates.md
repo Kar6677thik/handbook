@@ -10,7 +10,7 @@ sidebar:
 
 A personal quiz platform with spaced repetition (FSRS-6, fitted to my own review history) and a per-tag mastery model. Claude or ChatGPT writes questions, grades written answers and targets weak spots through MCP. Agent-written questions start as drafts I approve, every agent write is logged, and most can be undone.
 
-Many question types: multiple choice, cloze, numeric, matching, ordering, written and essay (rubric graded), JavaScript code with tests in a sandbox, image hotspots and flashcards. It imports from Anki, CSV/TSV, Markdown and its own JSON. It can also generate questions from Slate notes or Sprawl cards.
+Over twenty question types: multiple choice, cloze, numeric, matching, ordering, written and essay (rubric graded), code and SQL run against tests in a sandbox, image hotspots, flashcards and more. Practice sets are saved quizzes to retake, and exam mode adds a timer. It imports from Anki, CSV/TSV, Markdown and its own JSON. It can also generate questions from Slate notes or Sprawl cards.
 
 - **UI and API:** private (tailnet only), password and authenticator code.
 - **MCP:** public at `socrates-mcp.karthiksurkanti.in/mcp`, signed in through [Orbit Identity](/services/orbit-identity/).
@@ -60,7 +60,7 @@ Environment variables prefixed `SOCRATES_` (public origin, allowed hosts, truste
 
 ## MCP
 
-22 tools and 3 prompts, in groups: tags, questions (bulk add with dry run, duplicate checks, search, update, upload image), grading, performance (weak areas, recommendations, study tasks) and sessions. Scopes: `socrates.read` and `socrates.write`; no tool hard-deletes, so there's no admin scope.
+Tools in groups: tags, questions (bulk add with dry run, duplicate checks, search, update, upload image; `get_question_types` explains how to write each type and `test_question` tries one), practice sets, grading, performance (weak areas, recommendations, study tasks) and sessions. Scopes: `socrates.read` and `socrates.write`; no tool hard-deletes, so there's no admin scope.
 
 **Link a client:** Claude → Settings → Connectors → Add custom connector with `https://socrates-mcp.karthiksurkanti.in/mcp`, then sign in and consent on Orbit Identity from a tailnet device. Revoking the grant in Orbit cuts access.
 

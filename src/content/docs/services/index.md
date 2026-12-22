@@ -1,12 +1,13 @@
 ---
 title: Service catalog
-description: Every service we run, its owner, and how critical it is.
+description: Everything running on my server, and how much it matters if it stops.
+owner: Kar6677thik
 sidebar:
   order: 0
   label: Catalog
 ---
 
-Every deployable thing gets a row in this table and its own page. The page layout is in `templates/service.md`.
+These pages are for operating what's running. For the projects that aren't hosted, see [Projects](/projects/).
 
 | Service | What it does | Criticality | Owner | Page |
 | --- | --- | --- | --- | --- |
@@ -18,10 +19,14 @@ Every deployable thing gets a row in this table and its own page. The page layou
 | Sprawl (API, MCP) | Infinite canvas | Medium | Kar6677thik | [Sprawl](/services/sprawl/) |
 | Socrates | Spaced-repetition quiz | Medium | Kar6677thik | [Socrates](/services/socrates/) |
 | Hey Ann | Kanban board run by Claude | Medium | Kar6677thik | [Hey Ann](/services/hey-ann/) |
+| DELPHI | Fraud decision engine, public behind a login | Low, except before a demo | Kar6677thik | [DELPHI](/projects/delphi/) |
+| Portfolio | My public site and resume | Medium when applying for jobs | Kar6677thik | [Portfolio](/services/portfolio/) |
 | AnythingTCG | Trading-card game server (in progress) | Low | Kar6677thik | [AnythingTCG](/services/anythingtcg/) |
 
 **Criticality levels**
 
-- **High:** if it's down, customers are blocked or we lose money or data. Fix it immediately, any time of day.
-- **Medium:** a feature is degraded. Fix it the same working day.
-- **Low:** internal-only or cosmetic. Fix it when convenient.
+- **High:** I can't reach my notes or my tools. Fix it now.
+- **Medium:** something I use often is missing. Fix it today.
+- **Low:** fix it when convenient.
+
+To add one, copy `templates/service.md`.

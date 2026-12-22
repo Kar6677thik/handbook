@@ -22,7 +22,7 @@ Serves this handbook as a static website. Nothing calls it. If it's down, people
 | Public route | Cloudflare Tunnel → the Service's ClusterIP → the pod |
 | Cluster config | [orbit-cloud](https://github.com/Kar6677thik/orbit-cloud): `catalog/apps/handbook.yaml` (the app) and `deploy/updater/handbook.yaml` (the auto-updater) |
 | Logs | `kubectl -n app-handbook logs deploy/handbook` |
-| Alerts | TODO: none yet |
+| Alerts | probed every minute; an outage shows in the Orbit console. Nothing sends a notification |
 
 ## Dependencies
 

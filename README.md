@@ -1,6 +1,6 @@
 # Handbook
 
-The documentation for our systems: what they are, how they work, and how to run, fix, and develop them, written for people with no AI tools to rely on.
+My manual for my own work: how to get back into every project I've built, and how to run and fix everything on my home server, with no AI tools to rely on.
 
 **Read the docs as plain files:** start at [`src/content/docs/start-here/overview.md`](src/content/docs/start-here/overview.md). You don't need the website.
 
@@ -18,6 +18,7 @@ npm run dev       # http://localhost:4321
 npm run build     # static site in dist/, fails on broken internal links
 npm run preview   # serve dist/
 npm run audit     # stale / unverified / unowned pages and open TODOs
+npm run audit -- --repos     # projects with commits newer than their page
 npm run check:confidential   # blocks infrastructure details from being published
 ```
 

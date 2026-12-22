@@ -1,6 +1,6 @@
 ---
 title: DNS, domains & certificates
-description: Domains we own, where DNS is hosted, which sites are public, and how TLS works.
+description: Domains I own, where DNS is hosted, which sites are public, and how TLS works.
 owner: Kar6677thik
 sidebar:
   order: 3
@@ -19,7 +19,13 @@ Tunnel rules, their targets, `tailscale serve` mappings and ports are in the own
 
 | Domain | Registrar | Expires | Auto-renew? | Registrar account |
 | --- | --- | --- | --- | --- |
-| `karthiksurkanti.in` | TODO | TODO: YYYY-MM-DD | TODO | See [Vendor accounts](/access/vendor-accounts/) |
+| `karthiksurkanti.in` | Hostinger | **2 February 2027** | TODO: check in the registrar's console | [Accounts](/infrastructure/inventory/#accounts) |
+
+The registrar and expiry date come from the public registry. Look them up again with:
+
+```sh
+curl -sL https://rdap.org/domain/karthiksurkanti.in | grep -oE '"eventAction":"expiration"[^}]*'
+```
 
 ## DNS
 
@@ -37,6 +43,10 @@ TODO: list any records that are not tunnel CNAMEs (email: MX, SPF, DKIM, DMARC; 
 
 | Site | Serves | Notes |
 | --- | --- | --- |
+| `karthiksurkanti.in` | [Portfolio](/services/portfolio/) | |
+| `resume.karthiksurkanti.in` | My resume, a PDF | served by the portfolio app |
+| `delphi.karthiksurkanti.in` | [DELPHI](/projects/delphi/) | the app has its own login |
+| `share.karthiksurkanti.in` | Sprawl canvases I've shared by link, read-only | `/` returns 404; that is expected |
 | `book.karthiksurkanti.in` | This handbook | |
 | `lib.karthiksurkanti.in` | Slate web | |
 | `mcp.karthiksurkanti.in` | Slate MCP | `GET /` returns 404; that is expected |
@@ -47,8 +57,6 @@ TODO: list any records that are not tunnel CNAMEs (email: MX, SPF, DKIM, DMARC; 
 | `hub-mcp.karthiksurkanti.in` | Orbit Hub | only `/mcp` and its OAuth metadata are public; everything else is 404 |
 
 The tunnel's rules live in a config file on Megatron. Each edit leaves a dated backup beside it. Rules are checked top to bottom, the first match wins, and anything unmatched gets 404.
-
-TODO: some older hostnames in the tunnel config point at services that no longer run (see the private notes). Decide whether to remove them.
 
 **Catalog apps' in-cluster addresses are not fixed.** The tunnel rule for a catalog app points at its Service's ClusterIP. If that Service is deleted and recreated, its address changes and the rule must be updated ([A public site is down](/runbooks/public-site-down/)). Orbit, Identity and Sprawl have fixed addresses set in their manifests.
 

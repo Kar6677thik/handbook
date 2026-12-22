@@ -322,6 +322,9 @@
 	font-size: var(--fs-body);
 	opacity: 0.8;
 }
+.hb-run__foot a {
+	color: inherit;
+}
 html.js:not(.hb-still) .hb-run__list li {
 	animation: hb-deal 0.7s var(--ease-expo) both;
 	animation-delay: calc(200ms + var(--i) * 70ms);
@@ -537,6 +540,9 @@ html.js:not(.hb-still) .hb-index__tab {
 .hb-chip--fresh {
 	background: var(--mint);
 	color: var(--mint-ink);
+}
+.hb-chip--ran {
+	box-shadow: inset 0 -2px 0 var(--mint);
 }
 .hb-chip--stale {
 	background: var(--amber);

@@ -10,9 +10,10 @@ sidebar:
 
 Sprawl is a minimalist infinite canvas, one per topic, that keeps growing. Each canvas is regions of cards (ideas, notes, open questions, links, code) joined by labelled connections. Claude adds most of the content through MCP; I edit in the UI. Every change goes into an append-only log, so any canvas can be replayed or reverted to any version, and undo never rewrites history.
 
-Two parts:
+Three parts:
 
 - **API and web:** one process that serves the canvas UI, the API and SQLite. Private (tailnet only).
+- **Shared links:** a canvas or region can be shared read-only at `share.karthiksurkanti.in`, as a map or a guided walkthrough that can be presented live. Revoking a link stops it at once.
 - **MCP:** a stateless MCP server that reads and writes through the API's separate device listener. Public at `canvas-mcp.karthiksurkanti.in/mcp`, signed in through [Orbit Identity](/services/orbit-identity/). It is an Orbit catalog app.
 
 **If it's down:** API down stops both the UI and the MCP; MCP down only stops AI clients.
@@ -26,7 +27,7 @@ Two parts:
 | Runs on | Megatron: API in namespace `sprawl` (1 replica, `Recreate`); MCP in `app-sprawl-mcp` |
 | Data | one SQLite database on a volume: canvases, regions, cards, connections and the change log |
 | Health | `/health/live` and `/health/ready` on both (the MCP's are not reachable publicly) |
-| Alerts | none |
+| Alerts | the MCP is probed every minute; an outage shows in the Orbit console. Nothing sends a notification |
 
 ## Dependencies
 

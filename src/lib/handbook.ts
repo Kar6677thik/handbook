@@ -5,7 +5,7 @@ import { sections } from '../sections.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-export type PageState = 'fresh' | 'stale' | 'unverified';
+export type PageState = 'fresh' | 'ran' | 'stale' | 'unverified';
 
 export interface PageInfo {
 	title: string;
@@ -13,7 +13,7 @@ export interface PageInfo {
 	href: string;
 	owner?: string;
 	state: PageState;
-	verifiedOn?: Date;
+	checkedOn?: Date;
 	todos: number;
 	order: number;
 }
@@ -26,6 +26,7 @@ export interface SectionInfo {
 	href: string;
 	pages: PageInfo[];
 	verified: number;
+	ran: number;
 	todos: number;
 }
 
@@ -34,9 +35,10 @@ export async function loadHandbook() {
 	const now = Date.now();
 
 	const pages = docs.map((e) => {
-		const { title, description, owner, lastVerified, reviewEvery, sidebar } = e.data;
-		const age = lastVerified ? Math.floor((now - lastVerified.getTime()) / DAY) : null;
-		const state: PageState = age === null ? 'unverified' : age > reviewEvery ? 'stale' : 'fresh';
+		const { title, description, owner, lastVerified, commandsRun, reviewEvery, sidebar } = e.data;
+		const checked = lastVerified ?? commandsRun;
+		const age = checked ? Math.floor((now - checked.getTime()) / DAY) : null;
+		const state: PageState = age === null ? 'unverified' : age > reviewEvery ? 'stale' : lastVerified ? 'fresh' : 'ran';
 		const id = e.id.replace(/\/index$/, '');
 		return {
 			dir: id.split('/')[0],
@@ -46,7 +48,7 @@ export async function loadHandbook() {
 				href: `/${id}/`,
 				owner: owner && owner !== 'TODO' ? owner : undefined,
 				state,
-				verifiedOn: lastVerified,
+				checkedOn: checked,
 				todos: (e.body?.match(/\bTODO\b/g) ?? []).length,
 				order: sidebar?.order ?? 50,
 			} satisfies PageInfo,
@@ -63,6 +65,7 @@ export async function loadHandbook() {
 			href: list[0]?.href ?? '/',
 			pages: list,
 			verified: list.filter((p) => p.state === 'fresh').length,
+			ran: list.filter((p) => p.state === 'ran').length,
 			todos: list.reduce((n, p) => n + p.todos, 0),
 		};
 	});
@@ -73,6 +76,7 @@ export async function loadHandbook() {
 		totals: {
 			pages: all.length,
 			verified: all.filter((p) => p.state === 'fresh').length,
+			ran: all.filter((p) => p.state === 'ran').length,
 			stale: all.filter((p) => p.state === 'stale').length,
 			todos: all.reduce((n, p) => n + p.todos, 0),
 		},
